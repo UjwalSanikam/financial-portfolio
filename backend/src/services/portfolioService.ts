@@ -1,6 +1,15 @@
 import { Portfolio } from '../models/Portfolio';
 import { Prediction } from '../models/Prediction';
 import { mlService } from './mlService';
+import { parsePortfolioCsv } from '../utils/csvPortfolioImport';
+
+async function getOwnedPortfolio(portfolioId: string, userId: string) {
+    const portfolio = await Portfolio.findOne({ _id: portfolioId, userId });
+    if (!portfolio) {
+        throw new Error('Portfolio not found');
+    }
+    return portfolio;
+}
 
 export const portfolioService = {
     async getPortfolios(userId: string) {
@@ -18,42 +27,68 @@ export const portfolioService = {
         return portfolio;
     },
 
-    async addTransaction(portfolioId: string, transaction: any) {
-        const portfolio = await Portfolio.findById(portfolioId);
-        if (!portfolio) {
-            throw new Error('Portfolio not found');
-        }
+    async addTransaction(portfolioId: string, userId: string, transaction: any) {
+        const portfolio = await getOwnedPortfolio(portfolioId, userId);
 
-        portfolio.transactions.push(transaction);
+        portfolio.transactions.push(transaction as any);
         await portfolio.save();
         return portfolio;
     },
 
-    async getPredictions(portfolioId: string) {
+    async importTransactionsFromCsv(portfolioId: string, userId: string, csvText: string) {
+        const portfolio = await getOwnedPortfolio(portfolioId, userId);
+        const { rows, errors } = parsePortfolioCsv(csvText);
+        if (!rows.length && errors.length) {
+            throw new Error(errors.slice(0, 5).join('; '));
+        }
+        for (const row of rows) {
+            portfolio.transactions.push(row as any);
+        }
+        await portfolio.save();
+        return {
+            portfolio,
+            added: rows.length,
+            errors,
+        };
+    },
+
+    async getPredictions(portfolioId: string, userId: string) {
+        await getOwnedPortfolio(portfolioId, userId);
         return await Prediction.find({ portfolioId }).sort({ timestamp: -1 });
     },
 
-    async generatePredictions(portfolioId: string) {
-        const portfolio = await Portfolio.findById(portfolioId);
-        if (!portfolio) {
-            throw new Error('Portfolio not found');
-        }
+    async generatePredictions(portfolioId: string, userId: string) {
+        const portfolio = await getOwnedPortfolio(portfolioId, userId);
 
-        // Send to ML service for predictions
+        await Prediction.deleteMany({ portfolioId });
+
         const predictions: any[] = [];
         for (const transaction of portfolio.transactions) {
             try {
+                const buy = Number(transaction.purchasePrice);
+                const rawCurrent = transaction.currentPrice;
+                const parsedCurrent =
+                    rawCurrent != null && rawCurrent !== undefined ? Number(rawCurrent) : NaN;
+                const current =
+                    Number.isFinite(parsedCurrent) && parsedCurrent > 0 ? parsedCurrent : buy;
+                const historicalPrices = [buy, current];
+
                 const result = await mlService.predictVolatility({
-                    symbol: transaction.assetSymbol,
-                    historicalPrices: [transaction.purchasePrice, transaction.currentPrice],
+                    symbol: String(transaction.assetSymbol).trim().toUpperCase(),
+                    use_live_data: true,
+                    historicalPrices,
                 });
 
+                const vol = result.prediction ?? 0;
                 const prediction = new Prediction({
                     portfolioId,
                     assetSymbol: transaction.assetSymbol,
-                    predictedVolatility: result.prediction || 0,
-                    confidence: result.confidence || 0.5,
-                    riskLevel: result.prediction > 0.3 ? 'HIGH' : result.prediction > 0.15 ? 'MEDIUM' : 'LOW',
+                    predictedVolatility: vol,
+                    confidence: result.confidence ?? 0.5,
+                    riskLevel:
+                        (result.riskLevel as string) ||
+                        (vol > 0.3 ? 'HIGH' : vol > 0.15 ? 'MEDIUM' : 'LOW'),
+                    dataSource: (result.source as string) || 'unknown',
                 });
 
                 await prediction.save();
@@ -66,8 +101,11 @@ export const portfolioService = {
         return predictions;
     },
 
-    async deletePortfolio(portfolioId: string) {
-        await Portfolio.findByIdAndDelete(portfolioId);
+    async deletePortfolio(portfolioId: string, userId: string) {
+        const res = await Portfolio.findOneAndDelete({ _id: portfolioId, userId });
+        if (!res) {
+            throw new Error('Portfolio not found');
+        }
         await Prediction.deleteMany({ portfolioId });
     },
 };

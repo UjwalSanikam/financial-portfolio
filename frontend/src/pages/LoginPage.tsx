@@ -39,8 +39,13 @@ export default function LoginPage() {
     return (
         <div className="auth-container">
             <div className="auth-card">
+                <div className="auth-brand">
+                    <span className="auth-brand-mark" aria-hidden="true">
+                        FP
+                    </span>
+                </div>
                 <h1>Portfolio Dashboard</h1>
-                <p className="subtitle">Risk & Anomaly Detector</p>
+                <p className="subtitle">Risk and anomaly detection for your investments</p>
 
                 <form onSubmit={handleSubmit}>
                     {!isLogin && (

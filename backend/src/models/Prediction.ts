@@ -6,6 +6,7 @@ const predictionSchema = new mongoose.Schema({
     predictedVolatility: Number,
     confidence: Number,
     riskLevel: String,
+    dataSource: { type: String, default: 'unknown' },
     timestamp: { type: Date, default: Date.now },
     expiresAt: { type: Date, default: () => new Date(+new Date() + 24 * 60 * 60 * 1000) },
 });
