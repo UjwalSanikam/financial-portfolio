@@ -1,0 +1,144 @@
+.portfolio-detail {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px;
+    background: #f8f9fa;
+    min-height: 100vh;
+}
+
+.portfolio-header {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.portfolio-header h1 {
+    margin: 0;
+    color: #333;
+    font-size: 28px;
+}
+
+.transactions-section,
+.predictions-section {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.transactions-section h2,
+.predictions-section h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #333;
+    font-size: 20px;
+}
+
+.transactions-list {
+    display: grid;
+    gap: 15px;
+}
+
+.transaction-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+}
+
+.transaction-item .symbol {
+    font-weight: 700;
+    color: #333;
+    font-size: 16px;
+    min-width: 80px;
+}
+
+.transaction-item span {
+    color: #666;
+    font-size: 14px;
+}
+
+.transaction-item .price,
+.transaction-item .current-price {
+    margin-left: 20px;
+}
+
+.predictions-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.prediction-card {
+    padding: 20px;
+    border-radius: 8px;
+    border: 2px solid #eee;
+    position: relative;
+}
+
+.prediction-card h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.prediction-card p {
+    margin: 8px 0;
+    color: #666;
+    font-size: 14px;
+}
+
+.risk-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.prediction-card.risk-high {
+    border-color: #ff6b6b;
+    background: #fff5f5;
+}
+
+.prediction-card.risk-high .risk-badge {
+    background: #ff6b6b;
+    color: white;
+}
+
+.prediction-card.risk-medium {
+    border-color: #ffa940;
+    background: #fffbf0;
+}
+
+.prediction-card.risk-medium .risk-badge {
+    background: #ffa940;
+    color: white;
+}
+
+.prediction-card.risk-low {
+    border-color: #51cf66;
+    background: #f1fce4;
+}
+
+.prediction-card.risk-low .risk-badge {
+    background: #51cf66;
+    color: white;
+}
+
+.empty {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+    font-style: italic;
+}
